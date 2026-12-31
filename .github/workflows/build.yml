@@ -86,11 +86,17 @@ jobs:
           repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b twrp-12.1
           repo sync -c -j$(nproc) --no-clone-bundle --no-tags --force-sync --optimized-fetch
 
+      - name: Verify vendor/twrp exists
+        run: |
+          ls -la ~/aosp/vendor/twrp/config/common.mk 2>/dev/null || echo "vendor/twrp NOT FOUND"
+          ls -la ~/aosp/vendor/
+
       - name: Copy device tree
         run: |
           mkdir -p ~/aosp/device/samsung
           cp -r device-tree ~/aosp/device/samsung/a042f
           rm -rf ~/aosp/device/samsung/a042f/.git
+          ls -la ~/aosp/device/samsung/a042f/
 
       - name: Set swap space
         run: |
