@@ -94,7 +94,7 @@ jobs:
 
       - name: Set swap space
         run: |
-          sudo fallocate -l 12G /swapfile
+          sudo dd if=/dev/zero of=/swapfile bs=1G count=12
           sudo chmod 600 /swapfile
           sudo mkswap /swapfile
           sudo swapon /swapfile
