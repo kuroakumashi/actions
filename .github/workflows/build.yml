@@ -110,27 +110,18 @@ jobs:
           sudo swapon /swapfile
           free -h
 
-      - name: Debug lunch targets
+      - name: Setup TWRP environment and build
         run: |
           cd ~/aosp
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export TW_BYPASS_MAINTAINER_CHECK=true
           source build/envsetup.sh
           echo "=== Checking device directory ==="
           ls -la ~/aosp/device/samsung/a042f/
           echo "=== Available lunch targets ==="
           lunch | grep -i twrp || echo "No twrp targets found"
           echo "=== Trying to lunch ==="
-          lunch twrp_a042f-eng || echo "Failed to lunch twrp_a042f-eng"
-
-      - name: Setup TWRP environment
-        run: |
-          cd ~/aosp
-          export ALLOW_MISSING_DEPENDENCIES=true
-          export TW_BYPASS_MAINTAINER_CHECK=true
-          source build/envsetup.sh && lunch twrp_a042f-eng
-
-      - name: Build recovery
-        run: |
-          cd ~/aosp
+          lunch twrp_a042f-eng
           make clean
           mka recoveryimage -j$(nproc)
 
