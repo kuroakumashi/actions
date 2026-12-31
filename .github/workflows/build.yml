@@ -70,14 +70,10 @@ jobs:
           cp -r device-tree ~/aosp/device/samsung/a042f
           rm -rf ~/aosp/device/samsung/a042f/.git
 
-      - name: Setup build environment
-        run: |
-          source build/envsetup.sh
-
       - name: Build recovery
         run: |
-          lunch twrp_a042f-eng
-          mka recoveryimage -j$(nproc)
+          cd ~/aosp
+          source build/envsetup.sh && lunch twrp_a042f-eng && mka recoveryimage -j$(nproc)
 
       - name: Upload recovery image
         uses: actions/upload-artifact@v4
