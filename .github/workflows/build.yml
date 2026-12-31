@@ -93,11 +93,9 @@ jobs:
           rm -rf ~/aosp/device/samsung/a042f/.git
 
       - name: Set swap space
-        run: |
-          sudo dd if=/dev/zero of=/swapfile bs=1G count=12
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+        uses: pierotofy/set-swap-space@master
+        with:
+          swap-size-gb: 12
 
       - name: Setup TWRP environment
         run: |
