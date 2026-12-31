@@ -48,7 +48,9 @@ jobs:
             lz4 \
             lib32stdc++6 \
             libstdc++-12-dev \
-            libgcc-12-dev
+            libgcc-12-dev \
+            libstdc++6 \
+            libncurses-dev
 
       - name: Install repo
         run: |
@@ -62,7 +64,7 @@ jobs:
           mkdir -p ~/aosp
           cd ~/aosp
           repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b twrp-12.1
-          repo sync -c -j$(nproc) --no-clone-bundle --no-tags --force-sync
+          repo sync -c -j$(nproc) --no-clone-bundle --no-tags --force-sync --optimized-fetch
 
       - name: Copy device tree
         run: |
@@ -70,10 +72,17 @@ jobs:
           cp -r device-tree ~/aosp/device/samsung/a042f
           rm -rf ~/aosp/device/samsung/a042f/.git
 
+      - name: Setup TWRP environment
+        run: |
+          cd ~/aosp
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export TW_BYPASS_MAINTAINER_CHECK=true
+          source build/envsetup.sh && lunch twrp_a042f-eng
+
       - name: Build recovery
         run: |
           cd ~/aosp
-          source build/envsetup.sh && lunch twrp_a042f-eng && mka recoveryimage -j$(nproc)
+          mka recoveryimage -j$(nproc)
 
       - name: Upload recovery image
         uses: actions/upload-artifact@v4
