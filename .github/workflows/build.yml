@@ -6,7 +6,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 360
+    timeout-minutes: 540
 
     steps:
       - name: Checkout device tree
@@ -24,7 +24,31 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git-core gnupg flex bison build-essential zip curl zlib1g-dev libc6-dev-i386 libncurses5-dev x11proto-core-dev libx11-dev lib32z1-dev libgl1-mesa-dev libxml2-utils xsltproc unzip fontconfig bc rsync lz4
+          sudo apt-get install -y \
+            git-core \
+            gnupg \
+            flex \
+            bison \
+            build-essential \
+            zip \
+            curl \
+            zlib1g-dev \
+            libc6-dev-i386 \
+            libncurses5-dev \
+            x11proto-core-dev \
+            libx11-dev \
+            lib32z1-dev \
+            libgl1-mesa-dev \
+            libxml2-utils \
+            xsltproc \
+            unzip \
+            fontconfig \
+            bc \
+            rsync \
+            lz4 \
+            lib32stdc++6 \
+            libstdc++-12-dev \
+            libgcc-12-dev
 
       - name: Install repo
         run: |
@@ -46,10 +70,12 @@ jobs:
           cp -r device-tree ~/aosp/device/samsung/a042f
           rm -rf ~/aosp/device/samsung/a042f/.git
 
+      - name: Setup build environment
+        run: |
+          source build/envsetup.sh
+
       - name: Build recovery
         run: |
-          cd ~/aosp
-          source build/envsetup.sh
           lunch twrp_a042f-eng
           mka recoveryimage -j$(nproc)
 
