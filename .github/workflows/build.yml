@@ -99,6 +99,7 @@ jobs:
           mkdir -p ~/aosp/device/samsung
           cp -r device-tree ~/aosp/device/samsung/a042f
           rm -rf ~/aosp/device/samsung/a042f/.git
+          ls -la ~/aosp/device/samsung/a042f/
 
       - name: Set swap space
         run: |
@@ -108,6 +109,17 @@ jobs:
           sudo mkswap /swapfile
           sudo swapon /swapfile
           free -h
+
+      - name: Debug lunch targets
+        run: |
+          cd ~/aosp
+          source build/envsetup.sh
+          echo "=== Checking device directory ==="
+          ls -la ~/aosp/device/samsung/a042f/
+          echo "=== Available lunch targets ==="
+          lunch | grep -i twrp || echo "No twrp targets found"
+          echo "=== Trying to lunch ==="
+          lunch twrp_a042f-eng || echo "Failed to lunch twrp_a042f-eng"
 
       - name: Setup TWRP environment
         run: |
