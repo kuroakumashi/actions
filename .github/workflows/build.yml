@@ -7,6 +7,8 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 540
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout device tree
@@ -20,6 +22,12 @@ jobs:
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
           sudo apt-get clean
+
+      - name: Setup Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '8'
 
       - name: Install build dependencies
         run: |
@@ -50,7 +58,19 @@ jobs:
             libstdc++-12-dev \
             libgcc-12-dev \
             libstdc++6 \
-            libncurses-dev
+            libncurses-dev \
+            gcc-multilib \
+            g++-multilib \
+            lib32readline-dev \
+            lib32z1-dev \
+            liblz4-tool \
+            libbz2-dev \
+            lzma \
+            pngcrush \
+            schedtool \
+            squashfs-tools \
+            imagemagick \
+            libssl-dev
 
       - name: Install repo
         run: |
@@ -72,6 +92,13 @@ jobs:
           cp -r device-tree ~/aosp/device/samsung/a042f
           rm -rf ~/aosp/device/samsung/a042f/.git
 
+      - name: Set swap space
+        run: |
+          sudo fallocate -l 12G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+
       - name: Setup TWRP environment
         run: |
           cd ~/aosp
@@ -82,6 +109,7 @@ jobs:
       - name: Build recovery
         run: |
           cd ~/aosp
+          make clean
           mka recoveryimage -j$(nproc)
 
       - name: Upload recovery image
